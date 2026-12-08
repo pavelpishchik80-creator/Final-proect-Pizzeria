@@ -28,7 +28,8 @@ jobs:
       - name: Run Pytest
         shell: bash -l {0} # Обязательно для корректной работы активированного Conda-окружения
         run: |
-          cd Project_Pizzeria/tests/
+          cd Project_Pizzeria/
+          pytest -v tests
           
 
      # 5. Сохраняем отчеты (опционально)
