@@ -1,0 +1,43 @@
+name: Run Autotests
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Скачиваем код из репозитория
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      # 2. Настраиваем Conda и разворачиваем окружение из environment.yml
+      - name: Setup Conda Environment
+        uses: conda-incubator/setup-miniconda@v4
+        with:
+          activate-environment: project_pizzeria # Название вашего conda-окружения
+          environment-file: Project_Pizzeria/environment.yml
+          auto-activate-base: false
+
+      # 3. Переходим в директорию проекта и запускаем тесты
+      - name: Run Pytest
+        shell: bash -l {0} # Обязательно для корректной работы активированного Conda-окружения
+        run: |
+          cd Project_Pizzeria
+          
+
+     # 5. Сохраняем отчеты (опционально)
+      - name: Upload test results
+        if: always()  # Сохраняет отчеты даже при падении тестов
+        uses: actions/upload-artifact@v7
+        with:
+          name: allure-results
+          path: |
+            Project_Pizzeria/allure-results/
+          retention-days: 7
+
